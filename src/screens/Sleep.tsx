@@ -106,7 +106,7 @@ export default function SleepScreen() {
       />
 
       {draft.mode === 'same' ? (
-        <section className="grid grid-cols-2 gap-3 rounded-[18px] bg-card p-3.5">
+        <section className="grid grid-cols-2 gap-3 rounded-[18px] bg-card p-3.5 [&>div]:min-w-0">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="wake-same" className="text-[13px] font-semibold">
               بصحى الساعة
@@ -134,34 +134,34 @@ export default function SleepScreen() {
         </section>
       ) : (
         <section className="flex flex-col gap-1 rounded-[18px] bg-card p-3">
-          <div className="grid grid-cols-[64px_1fr_1fr_44px] gap-2 px-1 text-xs font-semibold text-muted">
+          <div className="grid grid-cols-[58px_minmax(0,1fr)_minmax(0,1fr)_38px] gap-2 px-1 text-xs font-semibold text-muted">
             <span>اليوم</span>
             <span>صحيان</span>
             <span>نوم</span>
-            <span>نوم</span>
+            <span className="text-end">ساعات</span>
           </div>
           {draft.days.map((d, i) => {
             const sm = sleepLength(d)
             return (
-              <div key={i} className="grid grid-cols-[64px_1fr_1fr_44px] items-center gap-2 px-1">
+              <div key={i} className="grid grid-cols-[58px_minmax(0,1fr)_minmax(0,1fr)_38px] items-center gap-2 px-1">
                 <span className={`text-sm ${i === todayIdx ? 'font-bold text-accent-text' : 'font-medium'}`}>
                   {WEEKDAY_NAMES[i]}
                 </span>
                 <input
                   type="time"
                   aria-label={`صحيان يوم ${WEEKDAY_NAMES[i]}`}
-                  className={`${inputCls} min-h-11 px-1.5 text-sm`}
+                  className={`${inputCls} min-h-11 px-1 text-[13px]`}
                   value={d.wake}
                   onChange={(e) => e.target.value && setDay(i, 'wake', e.target.value)}
                 />
                 <input
                   type="time"
                   aria-label={`نوم يوم ${WEEKDAY_NAMES[i]}`}
-                  className={`${inputCls} min-h-11 px-1.5 text-sm`}
+                  className={`${inputCls} min-h-11 px-1 text-[13px]`}
                   value={d.sleep}
                   onChange={(e) => e.target.value && setDay(i, 'sleep', e.target.value)}
                 />
-                <span className={`text-sm font-semibold ${sm < 420 ? 'text-warn-fg' : 'text-muted'}`}>
+                <span className={`text-end text-[13px] font-semibold ${sm < 420 ? 'text-warn-fg' : 'text-muted'}`}>
                   {Math.round((sm / 60) * 10) / 10}س
                 </span>
               </div>
@@ -186,7 +186,7 @@ export default function SleepScreen() {
         </div>
         {draft.split.on && (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 [&>div]:min-w-0">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="nap-from" className="text-[13px] font-semibold">
                   الفترة التانية من

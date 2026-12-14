@@ -147,3 +147,29 @@ button {
   outline: 2px solid var(--nav-active);
   outline-offset: 2px;
 }
+
+/* خانات الوقت والتاريخ: على الآيفون ليها عرض ثابت كبير وبتطلع برّه الكارت، وبتتقلب في الاتجاه العربي */
+input[type='time'],
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+  direction: ltr;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+input[type='time']::-webkit-date-and-time-value,
+input[type='date']::-webkit-date-and-time-value {
+  text-align: center;
+  margin: 0;
+}
+
+/* الزرار المختار في الـ segmented */
+:root {
+  --seg-on: #ffffff;
+}
+:root[data-theme='dark'] {
+  --seg-on: #3a4762;
+}

@@ -57,7 +57,7 @@ export function Segmented<T extends string>({
           aria-pressed={value === id}
           onClick={() => onChange(id)}
           className={`min-h-11 flex-1 rounded-xl text-sm font-bold ${
-            value === id ? 'bg-card text-ink shadow-sm' : 'text-muted'
+            value === id ? 'bg-[var(--seg-on)] text-ink shadow-sm' : 'text-muted'
           }`}
         >
           {text}
