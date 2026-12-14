@@ -1,0 +1,39 @@
+import type { ReactNode } from 'react'
+import type { DayTask } from '../db/tasks'
+import { RULE_LABELS } from '../db/tasks'
+import { fmtMins } from '../lib/dates'
+import { CategoryChip, GoalChip, RepeatLabel, RoundCheck } from './ui'
+
+/** صف مهمة: علامة + اسم + الوقت والمدة + النوع + الهدف + التكرار، ومعاه زرار في الآخر */
+export function TaskRow({
+  task,
+  goalName,
+  onToggle,
+  trailing,
+  showTime = true,
+}: {
+  task: DayTask
+  goalName?: string
+  onToggle: () => void
+  trailing?: ReactNode
+  showTime?: boolean
+}) {
+  const meta = showTime && task.time ? `${task.time} · ${fmtMins(task.durationMins)}` : fmtMins(task.durationMins)
+  return (
+    <div className="flex items-center gap-1 rounded-2xl bg-card py-1.5 ps-1 pe-2">
+      <RoundCheck done={task.done} onClick={onToggle} label={(task.done ? 'إلغاء إنهاء: ' : 'خلصت: ') + task.title} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className={`text-[15px] font-semibold break-words ${task.done ? 'text-done-ink line-through' : ''}`}>
+          {task.title}
+        </span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          <span>{meta}</span>
+          <CategoryChip category={task.category} />
+          {goalName && <GoalChip name={goalName} />}
+          {task.rule && <RepeatLabel text={RULE_LABELS[task.rule]} />}
+        </div>
+      </div>
+      {trailing}
+    </div>
+  )
+}

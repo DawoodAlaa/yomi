@@ -1,0 +1,149 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-700.css';
+
+/* ألوان التطبيق — الوضع الفاتح */
+:root {
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --ink: #111827;
+  --muted: #5b6472;
+  --line: #e5e7eb;
+  --track: #e3e7ef;
+  --hero: #172033;
+  --nav: #ffffff;
+  --nav-active: #2f5bea;
+  --primary: #2f5bea;
+  --accent-text: #2348c9;
+  --ring-off: #b8c0cc;
+  --done-ink: #6b7280;
+  --warn-bg: #ffe7dc;
+  --warn-fg: #b4410e;
+  --soon-bg: #fff4d6;
+  --soon-fg: #8a5a00;
+  --success-bg: #ddf4ec;
+  --success-fg: #0b7a55;
+  --flame-bg: #fff1e0;
+  --flame-fg: #9a5b00;
+  --dot-off: #e3e7ef;
+  --chip: #eef1f6;
+
+  --cat-study-bg: #e4e9f7;
+  --cat-study-fg: #2348c9;
+  --cat-work-bg: #fff1e0;
+  --cat-work-fg: #9a5b00;
+  --cat-project-bg: #ddf4ec;
+  --cat-project-fg: #0b7a55;
+  --cat-personal-bg: #f1ecfb;
+  --cat-personal-fg: #6b3fc4;
+
+  color-scheme: light;
+}
+
+/* الوضع الغامق */
+:root[data-theme='dark'] {
+  --bg: #0e131d;
+  --card: #182030;
+  --ink: #eef1f6;
+  --muted: #a3adbd;
+  --line: #263044;
+  --track: #263044;
+  --hero: #1f2a47;
+  --nav: #141b28;
+  --nav-active: #8fa8ff;
+  --primary: #2f5bea;
+  --accent-text: #afc2ff;
+  --ring-off: #5b6577;
+  --done-ink: #8a94a6;
+  --warn-bg: #3a2418;
+  --warn-fg: #ffb68f;
+  --soon-bg: #3a2e14;
+  --soon-fg: #ffd27a;
+  --success-bg: #163228;
+  --success-fg: #7ee0b8;
+  --flame-bg: #3a2a14;
+  --flame-fg: #ffc37a;
+  --dot-off: #2c3648;
+  --chip: #222b3d;
+
+  --cat-study-bg: #22305a;
+  --cat-study-fg: #b9c8ff;
+  --cat-work-bg: #3a2a14;
+  --cat-work-fg: #ffc37a;
+  --cat-project-bg: #143328;
+  --cat-project-fg: #7ee0b8;
+  --cat-personal-bg: #2e2446;
+  --cat-personal-fg: #cdb8ff;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-track: var(--track);
+  --color-hero: var(--hero);
+  --color-nav: var(--nav);
+  --color-nav-active: var(--nav-active);
+  --color-primary: var(--primary);
+  --color-accent-text: var(--accent-text);
+  --color-ring-off: var(--ring-off);
+  --color-done-ink: var(--done-ink);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-fg: var(--warn-fg);
+  --color-soon-bg: var(--soon-bg);
+  --color-soon-fg: var(--soon-fg);
+  --color-success-bg: var(--success-bg);
+  --color-success-fg: var(--success-fg);
+  --color-flame-bg: var(--flame-bg);
+  --color-flame-fg: var(--flame-fg);
+  --color-dot-off: var(--dot-off);
+  --color-chip: var(--chip);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* الأرقام والأوقات دايماً من الشمال لليمين */
+.ltr-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+:focus-visible {
+  outline: 2px solid var(--nav-active);
+  outline-offset: 2px;
+}
