@@ -31,6 +31,7 @@ import {
   WEEKDAY_NAMES,
   fmtDayMonth,
   fmtMins,
+  fmtTime,
   fromDateStr,
   toDateStr,
   weekDays,
@@ -149,7 +150,7 @@ export default function Plan() {
         <Link to="/sleep" className="flex min-h-9 items-center gap-1.5 text-xs text-[#C7D0E4]">
           <Moon size={14} aria-hidden />
           <span>
-            صاحي {times.wake} ← نايم {times.sleep} · <span className="text-[#B9C8FF] underline">تعديل</span>
+            صاحي {fmtTime(times.wake)} ← نايم {fmtTime(times.sleep)} · <span className="text-[#B9C8FF] underline">تعديل</span>
           </span>
         </Link>
         {overload && (

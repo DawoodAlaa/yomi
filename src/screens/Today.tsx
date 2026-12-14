@@ -30,7 +30,7 @@ import { useDeadlines } from '../db/deadlines'
 import { useGoalNames } from '../db/goals'
 import { addHabit, archiveHabit, doneDates, renameHabit, reorderHabits, toggleHabit, useHabits } from '../db/habits'
 import { SortableList } from '../components/SortableList'
-import { fmtDayLong, fmtMins, fromDateStr, toDateStr, weekdayIndex } from '../lib/dates'
+import { fmtDayLong, fmtMins, fmtTime, fromDateStr, toDateStr, weekdayIndex } from '../lib/dates'
 import { deadlineBadge, deadlineTone, liveToday, logicalDay, reminderActive, streak } from '../lib/calc'
 import { useLocalFlag, useNow } from '../lib/hooks'
 import { useMorningText } from '../lib/summary'
@@ -121,8 +121,8 @@ export default function Today() {
         <Link to="/sleep" className="flex min-h-11 items-center gap-1.5 border-t border-white/10 text-xs text-[#C7D0E4]">
           <Moon size={14} aria-hidden />
           <span>
-            نومك {live.sleepAt}
-            {settings.sleep.split.on && ` + قيلولة ${settings.sleep.split.from}`} ·{' '}
+            نومك {fmtTime(live.sleepAt)}
+            {settings.sleep.split.on && ` + قيلولة ${fmtTime(settings.sleep.split.from)}`} ·{' '}
             <span className="text-[#B9C8FF] underline">تعديل</span>
           </span>
         </Link>

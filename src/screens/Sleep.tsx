@@ -5,7 +5,7 @@ import { PageTitle, SubScreen } from '../components/Layout'
 import { Segmented, Switch, inputCls, primaryBtn } from '../components/ui'
 import { updateSettings, useSettings } from '../db/settings'
 import type { Settings, SleepTimes } from '../db/types'
-import { WEEKDAY_NAMES, fmtMins, weekdayIndex } from '../lib/dates'
+import { WEEKDAY_NAMES, fmtMins, fmtTime, weekdayIndex } from '../lib/dates'
 import { sleepLength, spanMins } from '../lib/calc'
 
 type Sleep = Settings['sleep']
@@ -88,7 +88,7 @@ export default function SleepScreen() {
           <div className="flex flex-col rounded-xl bg-white/[0.08] p-2.5">
             <span className="text-xs text-[#C7D0E4]">{rangeTitle}</span>
             <span className="text-base font-semibold">
-              {range.wake} ← {range.sleep}
+              {fmtTime(range.wake)} ← {fmtTime(range.sleep)}
             </span>
           </div>
         </div>

@@ -49,5 +49,16 @@ export const fmtDayLong = (d: Date) =>
 /** «14 ديسمبر» */
 export const fmtDayMonth = (d: Date) => d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' })
 
-/** "00:30" → «00:30» زي ما هو (24 ساعة) */
-export const fmtTime = (hhmm: string) => hhmm
+/** "00:30" → «12:30 ص» ، "13:15" → «1:15 م» (نظام 12 ساعة) */
+export const fmtTime = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number)
+  if (Number.isNaN(h)) return hhmm
+  const h12 = h % 12 === 0 ? 12 : h % 12
+  return `${h12}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`
+}
+
+/** وقت من timestamp بنظام 12 ساعة */
+export const fmtClock = (ts: number) => {
+  const d = new Date(ts)
+  return fmtTime(`${d.getHours()}:${d.getMinutes()}`)
+}

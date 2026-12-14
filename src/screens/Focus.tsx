@@ -8,7 +8,7 @@ import { useSettings } from '../db/settings'
 import { useDayTasks } from '../db/tasks'
 import { useGoalNames } from '../db/goals'
 import { focus, lengthOf, secsLeft, useFocusState, useLengths, type FocusMode } from '../lib/focus'
-import { fmtMins, weekStart } from '../lib/dates'
+import { fmtClock, fmtMins, weekStart } from '../lib/dates'
 import { logicalDay, logicalTodayStr } from '../lib/calc'
 
 const fmtShort = (m: number) => {
@@ -215,7 +215,7 @@ export default function Focus() {
             {todaySessions.slice(0, 4).map((x) => (
               <div key={x.id} className="flex items-center gap-3 text-[13px]">
                 <span className="text-[#C7D0E4]">
-                  {new Date(x.start).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                  {fmtClock(x.start)}
                 </span>
                 <span className="flex-1 truncate">{x.taskTitle ?? 'تركيز حر'}</span>
                 <span className="font-semibold text-[#7EE0B8]">{x.mins} د</span>

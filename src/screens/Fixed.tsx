@@ -17,7 +17,7 @@ import {
 } from '../db/tasks'
 import { withUndo } from '../db/undo'
 import type { Category, Recurrence } from '../db/types'
-import { WEEKDAY_NAMES, fmtMins, fromDateStr, weekdayIndex } from '../lib/dates'
+import { WEEKDAY_NAMES, fmtMins, fmtTime, fromDateStr, weekdayIndex } from '../lib/dates'
 import { awakeMins, logicalDay, logicalTodayStr } from '../lib/calc'
 import { toast } from '../lib/toast'
 
@@ -130,7 +130,7 @@ function FixedFields({
             </button>
           )}
         </div>
-        {time && <span className="text-xs text-muted">لحد {endTime(time, dur)}</span>}
+        {time && <span className="text-xs text-muted">لحد {fmtTime(endTime(time, dur))}</span>}
       </div>
     </>
   )
@@ -230,7 +230,7 @@ export default function Fixed() {
             <span className="text-[15px] font-bold">{r.title}</span>
             <span className="text-xs text-muted">
               {fmtMins(r.durationMins)} · {daysLabel(ruleDays(r))}
-              {r.time ? ` · ${r.time} ← ${endTime(r.time, r.durationMins)}` : ''}
+              {r.time ? ` · ${fmtTime(r.time)} ← ${fmtTime(endTime(r.time, r.durationMins))}` : ''}
             </span>
             {r.startDate > today && <span className="text-xs text-accent-text">بتبدأ {r.startDate}</span>}
           </span>

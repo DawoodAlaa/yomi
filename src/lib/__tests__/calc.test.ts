@@ -15,7 +15,7 @@ import {
   streak,
   studyPlan,
 } from '../calc'
-import { toDateStr, weekStart, weekdayIndex } from '../dates'
+import { fmtTime, toDateStr, weekStart, weekdayIndex } from '../dates'
 
 const sleep = (patch: Partial<Settings['sleep']> = {}): Settings['sleep'] => ({ ...DEFAULT_SETTINGS.sleep, ...patch })
 const split = { on: true, from: '15:00', to: '16:30' }
@@ -159,5 +159,15 @@ describe('الأسبوع والتكرار', () => {
     expect(occursOn(rec('daily', { skipDates: ['2026-12-14'] }), '2026-12-14')).toBe(false)
     expect(occursOn(rec('daily'), '2026-12-11')).toBe(false)
     expect(occursOn(rec('daily', { endDate: '2026-12-15' }), '2026-12-16')).toBe(false)
+  })
+})
+
+describe('نظام 12 ساعة', () => {
+  it('ص و م', () => {
+    expect(fmtTime('00:30')).toBe('12:30 ص')
+    expect(fmtTime('09:00')).toBe('9:00 ص')
+    expect(fmtTime('12:00')).toBe('12:00 م')
+    expect(fmtTime('13:15')).toBe('1:15 م')
+    expect(fmtTime('23:30')).toBe('11:30 م')
   })
 })

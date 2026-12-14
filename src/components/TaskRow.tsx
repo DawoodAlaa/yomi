@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { DayTask } from '../db/tasks'
 import { RULE_LABELS } from '../db/tasks'
-import { fmtMins } from '../lib/dates'
+import { fmtMins, fmtTime } from '../lib/dates'
 import { CategoryChip, GoalChip, RepeatLabel, RoundCheck } from './ui'
 
 /** صف مهمة: علامة + اسم + الوقت والمدة + النوع + الهدف + التكرار، ومعاه زرار في الآخر */
@@ -20,7 +20,7 @@ export function TaskRow({
   showTime?: boolean
   onOpen?: () => void // الضغط على المهمة بيفتح التعديل
 }) {
-  const meta = showTime && task.time ? `${task.time} · ${fmtMins(task.durationMins)}` : fmtMins(task.durationMins)
+  const meta = showTime && task.time ? `${fmtTime(task.time)} · ${fmtMins(task.durationMins)}` : fmtMins(task.durationMins)
   return (
     <div className={`anim-item flex items-center gap-1 rounded-2xl bg-card py-1.5 ps-1 pe-2 transition-opacity duration-300 ${task.done ? 'opacity-75' : ''}`}>
       <RoundCheck done={task.done} onClick={onToggle} label={(task.done ? 'إلغاء إنهاء: ' : 'خلصت: ') + task.title} />

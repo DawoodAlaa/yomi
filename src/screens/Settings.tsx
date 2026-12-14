@@ -6,7 +6,7 @@ import { ChoiceChip, Switch, ghostBtn, inputCls, primaryBtn } from '../component
 import { updateSettings, useSettings } from '../db/settings'
 import type { Settings } from '../db/types'
 import { exportFile, parseBackup, readSnapshot, restoreBackup, saveSnapshot, type BackupFile } from '../db/backup'
-import { LOCALE, toDateStr } from '../lib/dates'
+import { LOCALE, fmtTime, toDateStr } from '../lib/dates'
 import { NIGHT_TEXT, useMorningText } from '../lib/summary'
 import { askNotifyPermission, isIOS, isStandalone, notifyPermission } from '../lib/notify'
 
@@ -49,7 +49,7 @@ export default function SettingsScreen() {
   const setN = (patch: Partial<Settings['notifications']>) => updateSettings({ notifications: { ...n, ...patch } })
 
   let sleepSummary =
-    s.sleep.mode === 'perDay' ? 'معاد مختلف لكل يوم' : `صحيان ${s.sleep.same.wake} · نوم ${s.sleep.same.sleep}`
+    s.sleep.mode === 'perDay' ? 'معاد مختلف لكل يوم' : `صحيان ${fmtTime(s.sleep.same.wake)} · نوم ${fmtTime(s.sleep.same.sleep)}`
   if (s.sleep.split.on) sleepSummary += ' · + فترة تانية'
 
   const snapshot = readSnapshot()
@@ -178,7 +178,7 @@ export default function SettingsScreen() {
               <span className="flex flex-1 flex-col gap-0.5">
                 <span className="flex justify-between gap-2 text-[13px]">
                   <b>{p.title}</b>
-                  <span className="text-muted">{p.time}</span>
+                  <span className="text-muted">{fmtTime(p.time)}</span>
                 </span>
                 <span className="text-[13px] leading-relaxed">{p.text}</span>
               </span>
