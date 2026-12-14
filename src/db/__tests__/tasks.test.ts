@@ -89,3 +89,50 @@ describe('الربط بالأهداف', () => {
     expect((await db.goalItems.get(items[3].id))?.done).toBe(false)
   })
 })
+
+describe('الحاجات الثابتة (أيام معيّنة)', () => {
+  it('وصف الأيام', async () => {
+    const { daysLabel } = await import('../tasks')
+    expect(daysLabel([0, 1, 2, 3, 4, 5, 6])).toBe('كل يوم')
+    expect(daysLabel([0, 1, 2, 3, 4, 5])).toBe('كل يوم ماعدا الجمعة')
+    expect(daysLabel([1, 2, 3, 4, 5])).toBe('الحد لـ الخميس')
+    expect(daysLabel([1, 3])).toBe('الحد والتلات')
+    expect(daysLabel([4])).toBe('كل الأربع')
+  })
+
+  it('الشغل 8 ساعات من الحد للخميس', async () => {
+    const { addRecurrence } = await import('../tasks')
+    await addRecurrence({ title: 'الشغل', durationMins: 480, category: 'work', days: [1, 2, 3, 4, 5], startDate: '2026-12-12' })
+    const list = await loadTasksInRange('2026-12-12', '2026-12-18')
+    expect(list.map((t) => `${t.date} ${t.durationMins} ${t.ruleText}`)).toEqual([
+      '2026-12-13 480 الحد لـ الخميس',
+      '2026-12-14 480 الحد لـ الخميس',
+      '2026-12-15 480 الحد لـ الخميس',
+      '2026-12-16 480 الحد لـ الخميس',
+      '2026-12-17 480 الحد لـ الخميس',
+    ])
+  })
+
+  it('تعديل الساعات والأيام من نص الأسبوع ميأثرش على اللي فات', async () => {
+    const { addRecurrence, changeRecurrenceFrom } = await import('../tasks')
+    await addRecurrence({ title: 'الشغل', durationMins: 480, category: 'work', days: [1, 2, 3, 4, 5], startDate: '2026-12-12' })
+    const [mon] = await loadTasksInRange('2026-12-14', '2026-12-14')
+    await toggleTask(mon)
+    const r = (await db.recurrences.toArray())[0]
+    await changeRecurrenceFrom(r.id, '2026-12-15', { durationMins: 360, rule: 'days', days: [2, 4] } /* الاتنين والأربع */)
+    const list = await loadTasksInRange('2026-12-13', '2026-12-18')
+    expect(list.map((t) => `${t.date} ${t.durationMins}${t.done ? ' ✓' : ''}`)).toEqual([
+      '2026-12-13 480',
+      '2026-12-14 480 ✓',
+      '2026-12-16 360', // الأربع بس (الاتنين اللي بعده برّه الأسبوع)
+    ])
+  })
+
+  it('وقّفها من النهارده', async () => {
+    const { addRecurrence, stopRecurrenceFrom } = await import('../tasks')
+    await addRecurrence({ title: 'جيم', durationMins: 60, category: 'personal', days: [0, 1, 2, 3, 4, 5, 6], startDate: '2026-12-12' })
+    const r = (await db.recurrences.toArray())[0]
+    await stopRecurrenceFrom(r.id, '2026-12-14')
+    expect(await titles('2026-12-12', '2026-12-16')).toEqual(['2026-12-12 جيم', '2026-12-13 جيم'])
+  })
+})

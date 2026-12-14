@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, CloudUpload, Moon, Share, SquarePlus } from 'lucide-react'
+import { Briefcase, ChevronLeft, CloudUpload, Moon, Share, SquarePlus } from 'lucide-react'
 import { SubScreen } from '../components/Layout'
 import { ChoiceChip, Switch, ghostBtn, inputCls, primaryBtn } from '../components/ui'
 import { updateSettings, useSettings } from '../db/settings'
@@ -89,6 +89,19 @@ export default function SettingsScreen() {
           <span className="flex flex-1 flex-col">
             <span className="text-[15px] font-bold">مواعيد النوم</span>
             <span className="text-xs text-muted">{sleepSummary}</span>
+          </span>
+          <ChevronLeft size={18} className="text-muted" aria-hidden />
+        </Link>
+      </Group>
+
+      <Group title="حاجاتي الثابتة">
+        <Link to="/fixed" className="flex min-h-16 items-center gap-3 rounded-[18px] bg-card p-3.5">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--cat-work-bg)]" aria-hidden>
+            <Briefcase size={22} className="text-[var(--cat-work-fg)]" />
+          </span>
+          <span className="flex flex-1 flex-col">
+            <span className="text-[15px] font-bold">الشغل والحاجات اللي بتتكرر</span>
+            <span className="text-xs text-muted">حدد ساعاتها وأيامها، وبتتشال من وقتك الحر لوحدها</span>
           </span>
           <ChevronLeft size={18} className="text-muted" aria-hidden />
         </Link>

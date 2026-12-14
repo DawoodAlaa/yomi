@@ -4,14 +4,26 @@ import { withUndo } from '../db/undo'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addDays, addMonths, endOfMonth, format, startOfMonth } from 'date-fns'
-import { CalendarCheck, ChevronLeft, ChevronRight, Moon, Plus, X } from 'lucide-react'
+import { Briefcase, CalendarCheck, ChevronLeft, ChevronRight, Moon, Plus, X } from 'lucide-react'
 import { PageTitle, TabScreen } from '../components/Layout'
 import { TaskRow } from '../components/TaskRow'
 import { TaskSheet } from '../components/TaskSheet'
+import { DurationPicker } from '../components/DurationPicker'
 import { ChoiceChip, RoundCheck, Segmented, SectionHead, Label, inputCls, primaryBtn, ghostBtn } from '../components/ui'
 import { db, newId } from '../db/db'
 import { useSettings } from '../db/settings'
-import { CATEGORIES, addTask, deleteTask, toggleTask, useTasksInRange, type AddTaskInput, type DayTask } from '../db/tasks'
+import {
+  CATEGORIES,
+  addTask,
+  daysLabel,
+  deleteTask,
+  ruleDays,
+  toggleTask,
+  useActiveRecurrences,
+  useTasksInRange,
+  type AddTaskInput,
+  type DayTask,
+} from '../db/tasks'
 import { useGoals } from '../db/goals'
 import type { Category, Energy } from '../db/types'
 import {
@@ -34,14 +46,6 @@ const TIPS: Record<Energy, string> = {
   mid: 'يوم عادي: مهمة كبيرة واحدة + الحاجات الصغيرة حواليها.',
   low: 'خليها خفيفة: مهمة واحدة مهمة، والباقي يتأجل من غير ذنب.',
 }
-const DURS: [number, string][] = [
-  [15, '15د'],
-  [30, '30د'],
-  [60, '1س'],
-  [90, '1.5س'],
-  [120, '2س'],
-  [180, '3س'],
-]
 const REPEATS: [AddTaskInput['repeat'], string][] = [
   ['once', 'مرة واحدة'],
   ['daily', 'كل يوم'],
@@ -155,6 +159,7 @@ export default function Plan() {
         )}
       </section>
 
+      <FixedLink today={today} />
       <AddForm date={target} label={view === 'day' ? 'ضيف للنهارده' : 'ضيف للخطة'} />
 
       <SectionHead title="المتخطط" meta={`${dayList.length} مهام · ${fmtMins(planned)}`} />
@@ -399,13 +404,7 @@ function AddForm({ date, label }: { date: string; label: string }) {
         onKeyDown={(e) => e.key === 'Enter' && add()}
       />
       <Label>هتاخد قد إيه؟</Label>
-      <div className="grid grid-cols-6 gap-1.5">
-        {DURS.map(([m, l]) => (
-          <ChoiceChip key={m} on={dur === m} onClick={() => setDur(m)} className="px-0">
-            {l}
-          </ChoiceChip>
-        ))}
-      </div>
+      <DurationPicker value={dur} onChange={setDur} presets={[15, 30, 60, 90, 120]} />
       <Label>نوعها</Label>
       <div className="grid grid-cols-4 gap-1.5">
         {CATEGORIES.map((c) => (
@@ -591,5 +590,28 @@ function PeriodGoals({ scope, period }: { scope: 'week' | 'month'; period: strin
         </button>
       </div>
     </section>
+  )
+}
+
+/** لينك «حاجاتي الثابتة» وملخص صغير ليها */
+function FixedLink({ today }: { today: string }) {
+  const list = useActiveRecurrences(today) ?? []
+  const summary = list.length
+    ? list
+        .slice(0, 2)
+        .map((r) => `${r.title} ${fmtMins(r.durationMins)} (${daysLabel(ruleDays(r))})`)
+        .join(' · ') + (list.length > 2 ? ` +${list.length - 2}` : '')
+    : 'الشغل وأي حاجة بتتكرر — حدد ساعاتها وأيامها مرة واحدة'
+  return (
+    <Link to="/fixed" className="flex items-center gap-3 rounded-[18px] bg-card p-3.5">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--cat-work-bg)]" aria-hidden>
+        <Briefcase size={22} className="text-[var(--cat-work-fg)]" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[15px] font-bold">حاجاتي الثابتة</span>
+        <span className="truncate text-xs text-muted">{summary}</span>
+      </span>
+      <ChevronLeft size={18} className="text-muted" aria-hidden />
+    </Link>
   )
 }

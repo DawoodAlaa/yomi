@@ -18,7 +18,7 @@ export interface Task {
   dismissedCarry?: boolean // اختار «سيبهم»
 }
 
-export type RecurrenceRule = 'daily' | 'exceptFriday' | 'weekly'
+export type RecurrenceRule = 'daily' | 'exceptFriday' | 'weekly' | 'days'
 
 export interface Recurrence {
   id: string
@@ -29,6 +29,7 @@ export interface Recurrence {
   goalId?: string
   rule: RecurrenceRule
   weekday?: number // للأسبوعي (0 = السبت)
+  days?: number[] // لـ «أيام معيّنة»: أيام الأسبوع (0 = السبت … 6 = الجمعة)
   startDate: string
   endDate?: string
   skipDates: string[] // «المرة دي بس»

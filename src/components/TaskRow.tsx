@@ -37,7 +37,7 @@ export function TaskRow({
           <span>{meta}</span>
           <CategoryChip category={task.category} />
           {goalName && <GoalChip name={goalName} />}
-          {task.rule && <RepeatLabel text={RULE_LABELS[task.rule]} />}
+          {task.rule && <RepeatLabel text={task.ruleText ?? RULE_LABELS[task.rule]} />}
         </span>
       </button>
       {trailing}

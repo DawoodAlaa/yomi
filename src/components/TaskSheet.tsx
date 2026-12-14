@@ -3,19 +3,11 @@ import { toast } from '../lib/toast'
 import { withUndo } from '../db/undo'
 import { Trash2, X } from 'lucide-react'
 import { Sheet } from './Sheet'
+import { DurationPicker } from './DurationPicker'
 import { ChoiceChip, Label, ghostBtn, inputCls, primaryBtn } from './ui'
 import { CATEGORIES, RULE_LABELS, deleteTask, updateTask, type DayTask } from '../db/tasks'
 import { useGoals } from '../db/goals'
 import type { Category } from '../db/types'
-
-const DURS: [number, string][] = [
-  [15, '15د'],
-  [30, '30د'],
-  [60, '1س'],
-  [90, '1.5س'],
-  [120, '2س'],
-  [180, '3س'],
-]
 
 /** تعديل مهمة: الاسم، اليوم، الساعة، المدة، النوع، والربط بهدف */
 export function TaskSheet({ task, onClose }: { task: DayTask; onClose: () => void }) {
@@ -55,7 +47,7 @@ export function TaskSheet({ task, onClose }: { task: DayTask; onClose: () => voi
     <Sheet title="تعديل المهمة" onClose={onClose}>
       {recurring && task.rule && (
         <p className="m-0 rounded-xl bg-[var(--cat-study-bg)] px-3 py-2 text-[13px] font-semibold text-accent-text">
-          دي مهمة بتتكرر ({RULE_LABELS[task.rule]}).
+          دي مهمة بتتكرر ({task.ruleText ?? RULE_LABELS[task.rule]}).
         </p>
       )}
       <div className="flex flex-col gap-1.5">
@@ -81,25 +73,7 @@ export function TaskSheet({ task, onClose }: { task: DayTask; onClose: () => voi
       </div>
       <div className="flex flex-col gap-1.5">
         <Label>المدة</Label>
-        <div className="grid grid-cols-6 gap-1.5">
-          {DURS.map(([m, l]) => (
-            <ChoiceChip key={m} on={dur === m} onClick={() => setDur(m)} className="px-0">
-              {l}
-            </ChoiceChip>
-          ))}
-        </div>
-        <label className="flex items-center gap-2 text-[13px] text-muted">
-          أو بالدقيقة:
-          <input
-            type="number"
-            inputMode="numeric"
-            min={5}
-            max={720}
-            className={`${inputCls} min-h-11 w-24 text-center`}
-            value={dur}
-            onChange={(e) => setDur(Number(e.target.value) || 0)}
-          />
-        </label>
+        <DurationPicker value={dur} onChange={setDur} presets={[15, 30, 60, 90, 120]} />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label>النوع</Label>

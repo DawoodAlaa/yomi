@@ -18,6 +18,7 @@ import Sleep from './screens/Sleep'
 import Focus from './screens/Focus'
 import Review from './screens/Review'
 import Settings from './screens/Settings'
+import Fixed from './screens/Fixed'
 
 /** حاجات بتشتغل في الخلفية طول ما التطبيق مفتوح */
 function Background() {
@@ -73,6 +74,7 @@ export default function App() {
         <Route path="/focus" element={<Focus />} />
         <Route path="/review" element={<Review />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/fixed" element={<Fixed />} />
         <Route path="*" element={<Today />} />
       </Routes>
     </HashRouter>
