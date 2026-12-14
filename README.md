@@ -14,4 +14,8 @@ npm test         # اختبارات الحسابات
 npm run build    # النسخة النهائية في فولدر dist
 ```
 
-أي تعديل يترفع على `main` بيتنشر لوحده على GitHub Pages.
+للنشر على GitHub Pages بعد أي تعديل:
+
+```
+npm run deploy
+```
