@@ -140,6 +140,7 @@ export default function Focus() {
               stroke={ringColor}
               strokeWidth="12"
               strokeLinecap="round"
+              style={{ transition: 'stroke-dasharray 600ms linear' }}
               strokeDasharray={`${(frac * C).toFixed(1)} ${C.toFixed(1)}`}
               transform="rotate(-90 125 125)"
             />
@@ -160,7 +161,7 @@ export default function Focus() {
       </div>
 
       {s.msg && (
-        <p role="status" className="m-0 rounded-xl bg-[#163228] px-3 py-2.5 text-center text-sm font-semibold text-[#7EE0B8]">
+        <p role="status" className="anim-drop m-0 rounded-xl bg-[#163228] px-3 py-2.5 text-center text-sm font-semibold text-[#7EE0B8]">
           {s.msg}
         </p>
       )}

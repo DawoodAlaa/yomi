@@ -22,7 +22,7 @@ export function TaskRow({
 }) {
   const meta = showTime && task.time ? `${task.time} · ${fmtMins(task.durationMins)}` : fmtMins(task.durationMins)
   return (
-    <div className="flex items-center gap-1 rounded-2xl bg-card py-1.5 ps-1 pe-2">
+    <div className={`anim-item flex items-center gap-1 rounded-2xl bg-card py-1.5 ps-1 pe-2 transition-opacity duration-300 ${task.done ? 'opacity-75' : ''}`}>
       <RoundCheck done={task.done} onClick={onToggle} label={(task.done ? 'إلغاء إنهاء: ' : 'خلصت: ') + task.title} />
       <button
         type="button"
@@ -30,7 +30,7 @@ export function TaskRow({
         disabled={!onOpen}
         className="flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-start gap-1 text-start disabled:cursor-default"
       >
-        <span className={`text-[15px] font-semibold break-words ${task.done ? 'text-done-ink line-through' : ''}`}>
+        <span className={`text-[15px] font-semibold break-words transition-colors duration-300 ${task.done ? 'text-done-ink line-through' : ''}`}>
           {task.title}
         </span>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">

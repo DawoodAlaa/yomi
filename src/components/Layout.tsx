@@ -8,7 +8,7 @@ export function TabScreen({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-full flex-col">
       <main className="min-h-0 flex-1 overflow-y-auto" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-        <div className="mx-auto flex max-w-[560px] flex-col gap-3.5 p-5">{children}</div>
+        <div className="anim-page mx-auto flex max-w-[560px] flex-col gap-3.5 p-5 pb-8">{children}</div>
       </main>
       <TabBar />
     </div>
@@ -31,7 +31,7 @@ export function SubScreen({
     <div className={`flex h-full flex-col ${dark ? 'bg-[#0E131D] text-[#EEF1F6]' : ''}`}>
       <main className="min-h-0 flex-1 overflow-y-auto" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div
-          className="mx-auto flex max-w-[560px] flex-col gap-3.5 p-5"
+          className="anim-page mx-auto flex max-w-[560px] flex-col gap-3.5 p-5"
           style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}
         >
           <Link

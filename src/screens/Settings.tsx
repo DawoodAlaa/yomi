@@ -347,7 +347,7 @@ export default function SettingsScreen() {
             </div>
           )}
           {msg && (
-            <p role="status" className="m-0 rounded-xl bg-success-bg px-3 py-2.5 text-[13px] font-semibold text-success-fg">
+            <p role="status" className="anim-drop m-0 rounded-xl bg-success-bg px-3 py-2.5 text-[13px] font-semibold text-success-fg">
               {msg}
             </p>
           )}

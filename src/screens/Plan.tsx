@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { toast } from '../lib/toast'
+import { withUndo } from '../db/undo'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addDays, addMonths, endOfMonth, format, startOfMonth } from 'date-fns'
@@ -60,7 +62,7 @@ function StackBar({ list, awake, track, height = 10 }: { list: DayTask[]; awake:
   return (
     <span className="flex w-full overflow-hidden rounded-full" style={{ background: track, height }}>
       {CATEGORIES.map((c) => (
-        <span key={c.id} style={{ width: `${Math.min(100, (o[c.id] / (awake || 1)) * 100)}%`, background: c.bar }} />
+        <span key={c.id} className="bar-fill" style={{ width: `${Math.min(100, (o[c.id] / (awake || 1)) * 100)}%`, background: c.bar }} />
       ))}
     </span>
   )
@@ -378,6 +380,7 @@ function AddForm({ date, label }: { date: string; label: string }) {
       goalItemId: repeat === 'once' ? itemId || undefined : undefined,
       repeat,
     })
+    toast(label === 'ضيف للنهارده' ? `اتضافت «${t}» للنهارده` : `اتضافت «${t}» للخطة`, { tone: 'success' })
     setTitle('')
     setItemId('')
   }
@@ -520,7 +523,7 @@ function PlannedList({ list }: { list: DayTask[] }) {
               <button
                 type="button"
                 aria-label={`امسح: ${t.title}`}
-                onClick={() => (t.recurrenceId ? setConfirm(confirm === t.id ? null : t.id) : deleteTask(t))}
+                onClick={() => (t.recurrenceId ? setConfirm(confirm === t.id ? null : t.id) : withUndo(['tasks', 'recurrences'], `اتمسحت «${t.title}»`, () => deleteTask(t)))}
                 className="flex h-11 w-11 shrink-0 items-center justify-center text-muted"
               >
                 <X size={18} aria-hidden />
@@ -531,10 +534,10 @@ function PlannedList({ list }: { list: DayTask[] }) {
             <div className="flex flex-col gap-2 rounded-2xl bg-warn-bg p-3 text-[13px] font-semibold text-warn-fg">
               دي مهمة بتتكرر. تمسح إيه؟
               <div className="grid grid-cols-3 gap-2">
-                <button type="button" className={`${ghostBtn} border-warn-fg text-warn-fg`} onClick={() => deleteTask(t, 'one')}>
+                <button type="button" className={`${ghostBtn} border-warn-fg text-warn-fg`} onClick={() => withUndo(['tasks', 'recurrences'], `اتمسحت «${t.title}» المرة دي`, () => deleteTask(t, 'one'))}>
                   المرة دي بس
                 </button>
-                <button type="button" className={`${ghostBtn} border-warn-fg text-warn-fg`} onClick={() => deleteTask(t, 'all')}>
+                <button type="button" className={`${ghostBtn} border-warn-fg text-warn-fg`} onClick={() => withUndo(['tasks', 'recurrences'], `اتمسحت «${t.title}» من النهارده ورايح`, () => deleteTask(t, 'all'))}>
                   كل المرات
                 </button>
                 <button type="button" className={ghostBtn} onClick={() => setConfirm(null)}>
@@ -566,7 +569,7 @@ function PeriodGoals({ scope, period }: { scope: 'week' | 'month'; period: strin
         <div key={g.id} className="flex items-center gap-1 border-b border-line last:border-0">
           <RoundCheck done={g.done} onClick={() => db.periodGoals.update(g.id, { done: !g.done })} label={(g.done ? 'إلغاء: ' : 'خلصت: ') + g.text} />
           <span className={`flex-1 text-sm ${g.done ? 'text-done-ink line-through' : ''}`}>{g.text}</span>
-          <button type="button" aria-label={`امسح: ${g.text}`} onClick={() => db.periodGoals.delete(g.id)} className="flex h-11 w-11 items-center justify-center text-muted">
+          <button type="button" aria-label={`امسح: ${g.text}`} onClick={() => withUndo(['periodGoals'], `اتمسح «${g.text}»`, () => db.periodGoals.delete(g.id))} className="flex h-11 w-11 items-center justify-center text-muted">
             <X size={16} aria-hidden />
           </button>
         </div>

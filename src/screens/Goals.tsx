@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { toast } from '../lib/toast'
+import { withUndo } from '../db/undo'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Bell, ChevronDown, Clock3, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react'
 import { Sheet } from '../components/Sheet'
+import { Confetti } from '../components/Confetti'
 import { SortableList } from '../components/SortableList'
 import { haptic } from '../lib/haptics'
 import { PageTitle, TabScreen } from '../components/Layout'
@@ -35,6 +38,7 @@ export default function Goals() {
   const [openId, setOpenId] = useState<string | null>(null)
   const [newTitle, setNewTitle] = useState('')
   const [newKind, setNewKind] = useState<GoalKind>('subject')
+  const [fire, setFire] = useState(0)
   const dark = useIsDark()
   const avg = avgPct(goals ?? [])
 
@@ -67,7 +71,14 @@ export default function Goals() {
       )}
 
       {goals?.map((g) => (
-        <GoalCard key={g.id} g={g} open={openId === g.id} dark={dark} onToggle={() => setOpenId(openId === g.id ? null : g.id)} />
+        <GoalCard
+          key={g.id}
+          g={g}
+          open={openId === g.id}
+          dark={dark}
+          onToggle={() => setOpenId(openId === g.id ? null : g.id)}
+          onCelebrate={() => setFire((f) => f + 1)}
+        />
       ))}
 
       <section className="flex flex-col gap-2.5 rounded-[18px] bg-card p-3.5">
@@ -99,11 +110,24 @@ export default function Goals() {
           ضيف وابدأ قسّمه لمهام
         </button>
       </section>
+      <Confetti fire={fire} />
     </TabScreen>
   )
 }
 
-function GoalCard({ g, open, dark, onToggle }: { g: GoalView; open: boolean; dark: boolean; onToggle: () => void }) {
+function GoalCard({
+  g,
+  open,
+  dark,
+  onToggle,
+  onCelebrate,
+}: {
+  g: GoalView
+  open: boolean
+  dark: boolean
+  onToggle: () => void
+  onCelebrate: () => void
+}) {
   const k = kindOf(g.kind)
   const soft = dark ? k.darkSoft : k.soft
   const text = dark ? k.darkText : k.text
@@ -161,7 +185,7 @@ function GoalCard({ g, open, dark, onToggle }: { g: GoalView; open: boolean; dar
       </span>
 
       {open && (
-        <div className="flex flex-col gap-1 border-t border-line pt-2">
+        <div className="anim-drop flex flex-col gap-1 border-t border-line pt-2">
           <SortableList
             items={g.items}
             onReorder={reorderGoalItems}
@@ -172,7 +196,13 @@ function GoalCard({ g, open, dark, onToggle }: { g: GoalView; open: boolean; dar
                   type="button"
                   aria-pressed={it.done}
                   onClick={() => {
-                    if (!it.done) haptic()
+                    if (!it.done) {
+                      haptic()
+                      if (g.done + 1 === g.total) {
+                        onCelebrate()
+                        toast(`خلصت «${g.title}» كلها — عاش!`, { tone: 'success' })
+                      }
+                    }
                     toggleGoalItem(it)
                   }}
                   className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-start"
@@ -192,7 +222,7 @@ function GoalCard({ g, open, dark, onToggle }: { g: GoalView; open: boolean; dar
                 <button
                   type="button"
                   aria-label={`امسح: ${it.title}`}
-                  onClick={() => deleteGoalItem(it.id)}
+                  onClick={() => withUndo(['goalItems', 'tasks'], `اتمسح «${it.title}»`, () => deleteGoalItem(it.id))}
                   className="flex h-11 w-11 shrink-0 items-center justify-center text-muted"
                 >
                   <X size={16} aria-hidden />
@@ -278,6 +308,7 @@ function StudyPlan({ g, soft, text }: { g: GoalView; soft: string; text: string 
         goalItemId: r.item.id,
       })),
     )
+    toast(`اتضافت ${plan.rows.length} مهام مذاكرة للخطة`, { tone: 'success' })
   }
 
   return (
@@ -325,6 +356,7 @@ function GoalSheet({ g, onClose }: { g: GoalView; onClose: () => void }) {
       const n = (names[it.id] ?? '').trim()
       if (n && n !== it.title) await renameGoalItem(it.id, n)
     }
+    toast('اتحفظ', { tone: 'success' })
     onClose()
   }
 
@@ -378,7 +410,7 @@ function GoalSheet({ g, onClose }: { g: GoalView; onClose: () => void }) {
               type="button"
               className={`${ghostBtn} border-warn-fg text-warn-fg`}
               onClick={async () => {
-                await deleteGoal(g.id)
+                await withUndo(['goals', 'goalItems', 'tasks', 'deadlines', 'recurrences'], `اتمسح «${g.title}»`, () => deleteGoal(g.id))
                 onClose()
               }}
             >

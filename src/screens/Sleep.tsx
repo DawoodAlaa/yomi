@@ -224,7 +224,7 @@ export default function SleepScreen() {
         احفظ المواعيد
       </button>
       {saved && (
-        <p role="status" className="m-0 rounded-xl bg-success-bg px-3 py-2.5 text-[13px] font-semibold text-success-fg">
+        <p role="status" className="anim-drop m-0 rounded-xl bg-success-bg px-3 py-2.5 text-[13px] font-semibold text-success-fg">
           اتحفظت — «النهارده» و«الخطة» هيحسبوا بيها.{' '}
           <Link to="/" className="underline">
             شوف يومك

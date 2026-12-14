@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { toast } from '../lib/toast'
+import { withUndo } from '../db/undo'
 import { addDays } from 'date-fns'
 import { Bell, Plus, X } from 'lucide-react'
 import { PageTitle, TabScreen } from '../components/Layout'
@@ -43,6 +45,7 @@ export default function Dates() {
     const t = title.trim()
     if (!t || !date) return
     await addDeadline({ title: t, date, remindDaysBefore: remind, goalId: goalId || undefined })
+    toast(`اتضاف «${t}»`, { tone: 'success' })
     setTitle('')
     setGoalId('')
   }
@@ -103,7 +106,7 @@ export default function Dates() {
             <button
               type="button"
               aria-label={`امسح: ${e.title}`}
-              onClick={() => deleteDeadline(e.id)}
+              onClick={() => withUndo(['deadlines', 'goals'], `اتمسح «${e.title}»`, () => deleteDeadline(e.id))}
               className="flex h-11 w-11 shrink-0 items-center justify-center text-muted"
             >
               <X size={18} aria-hidden />
@@ -175,6 +178,7 @@ function DeadlineSheet({ d, onClose }: { d: DeadlineView; onClose: () => void })
   const [askDelete, setAskDelete] = useState(false)
   const save = async () => {
     await updateDeadline(d.id, { title: title.trim() || d.title, date, remindDaysBefore: remind, goalId: goalId || undefined })
+    toast('اتحفظ', { tone: 'success' })
     onClose()
   }
   return (
@@ -229,7 +233,7 @@ function DeadlineSheet({ d, onClose }: { d: DeadlineView; onClose: () => void })
               type="button"
               className={`${ghostBtn} border-warn-fg text-warn-fg`}
               onClick={async () => {
-                await deleteDeadline(d.id)
+                await withUndo(['deadlines', 'goals'], `اتمسح «${d.title}»`, () => deleteDeadline(d.id))
                 onClose()
               }}
             >

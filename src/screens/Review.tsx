@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from '../lib/toast'
 import { useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addDays } from 'date-fns'
@@ -75,10 +76,12 @@ export default function Review() {
     ' لـ ' +
     days[6].toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })
 
-  const moveNext = (ids: string[]) =>
-    Promise.all(
+  const moveNext = async (ids: string[]) => {
+    await Promise.all(
       postponed.filter((t) => ids.includes(t.id)).map((t) => moveTask(t, toDateStr(addDays(fromDateStr(t.date), 7)))),
     )
+    toast(ids.length > 1 ? 'اتنقلوا للأسبوع الجاي' : 'اتنقلت للأسبوع الجاي', { tone: 'success' })
+  }
 
   return (
     <SubScreen back="/plan" backLabel="رجوع للخطة">

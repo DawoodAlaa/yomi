@@ -1,5 +1,5 @@
 // قطع الواجهة اللي بتتكرر في كل الشاشات
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Check, Repeat2, Target } from 'lucide-react'
 import type { Category } from '../db/types'
 import { catLabel } from '../db/tasks'
@@ -107,11 +107,15 @@ export function RoundCheck({
   color?: string
   square?: boolean
 }) {
+  const [pop, setPop] = useState(false)
   return (
     <button
       type="button"
       onClick={() => {
-        if (!done) haptic()
+        if (!done) {
+          haptic()
+          setPop(true)
+        }
         onClick()
       }}
       aria-label={label}
@@ -119,7 +123,8 @@ export function RoundCheck({
       className="flex h-11 w-11 shrink-0 items-center justify-center"
     >
       <span
-        className={`flex items-center justify-center border-2 ${square ? 'h-6 w-6 rounded-lg' : 'h-[26px] w-[26px] rounded-full'}`}
+        className={`flex items-center justify-center border-2 transition-colors duration-200 ${square ? 'h-6 w-6 rounded-lg' : 'h-[26px] w-[26px] rounded-full'} ${done && pop ? 'anim-pop' : ''}`}
+        onAnimationEnd={() => setPop(false)}
         style={{ borderColor: done ? color : 'var(--ring-off)', background: done ? color : 'transparent' }}
       >
         {done && <Check size={14} strokeWidth={3.5} color="#fff" aria-hidden />}
@@ -179,15 +184,17 @@ export function Ring({
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} aria-hidden className="block -rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
-        {frac > 0 && (
+        {(
           <circle
+            className="ring-arc"
             cx={size / 2}
             cy={size / 2}
             r={r}
             fill="none"
             stroke={color}
             strokeWidth={stroke}
-            strokeDasharray={`${(Math.min(1, frac) * C).toFixed(1)} ${C.toFixed(1)}`}
+            strokeDasharray={`${(Math.max(0, Math.min(1, frac)) * C).toFixed(1)} ${C.toFixed(1)}`}
+            opacity={frac > 0 ? 1 : 0}
           />
         )}
       </svg>
@@ -200,7 +207,7 @@ export function Ring({
 export function Bar({ pct, color = 'var(--primary)', height = 6 }: { pct: number; color?: string; height?: number }) {
   return (
     <div className="overflow-hidden rounded-full bg-track" style={{ height }}>
-      <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: color }} />
+      <div className="bar-fill h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: color }} />
     </div>
   )
 }

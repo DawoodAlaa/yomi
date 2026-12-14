@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { toast } from '../lib/toast'
+import { withUndo } from '../db/undo'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addDays } from 'date-fns'
@@ -18,10 +20,12 @@ import {
 import { TabScreen } from '../components/Layout'
 import { TaskRow } from '../components/TaskRow'
 import { TaskSheet } from '../components/TaskSheet'
-import { Bar, Ring, RoundCheck, SectionHead, ghostBtn, inputCls } from '../components/ui'
+import { Confetti } from '../components/Confetti'
+import { Bar, ChoiceChip, Ring, RoundCheck, SectionHead, ghostBtn, inputCls } from '../components/ui'
+import type { Category } from '../db/types'
 import { db } from '../db/db'
 import { useSettings } from '../db/settings'
-import { carryToToday, dismissCarry, toggleTask, useCarryOver, useDayTasks, type DayTask } from '../db/tasks'
+import { CATEGORIES, addTask, carryToToday, dismissCarry, toggleTask, useCarryOver, useDayTasks, type DayTask } from '../db/tasks'
 import { useDeadlines } from '../db/deadlines'
 import { useGoalNames } from '../db/goals'
 import { addHabit, archiveHabit, doneDates, renameHabit, reorderHabits, toggleHabit, useHabits } from '../db/habits'
@@ -56,6 +60,7 @@ export default function Today() {
   const goalNames = useGoalNames()
   const [msg, setMsg] = useState<string | null>(null)
   const [editing, setEditing] = useState<DayTask | null>(null)
+  const [fire, setFire] = useState(0)
 
   useEffect(() => {
     if (!msg) return
@@ -149,7 +154,10 @@ export default function Today() {
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => carryToToday(carry.map((c) => c.id), today)}
+              onClick={async () => {
+                await carryToToday(carry.map((c) => c.id), today)
+                toast('اتنقلوا للنهارده', { tone: 'success' })
+              }}
               className="min-h-11 flex-[2] rounded-xl bg-primary text-sm font-bold text-white"
             >
               انقلهم للنهارده
@@ -199,7 +207,7 @@ export default function Today() {
         <SectionHead title="مهام النهارده" meta={list.length ? `${doneCount} من ${list.length} خلصت` : undefined} />
         <Bar pct={list.length ? (doneCount / list.length) * 100 : 0} />
         {msg && (
-          <p role="status" className="m-0 rounded-xl bg-success-bg px-3 py-2.5 text-[13px] font-semibold text-success-fg">
+          <p role="status" className="anim-drop m-0 rounded-xl bg-success-bg px-3 py-2.5 text-[13px] font-semibold text-success-fg">
             {msg}
           </p>
         )}
@@ -213,7 +221,15 @@ export default function Today() {
             key={t.id}
             task={t}
             goalName={t.goalId ? goalNames?.get(t.goalId) : undefined}
-            onToggle={async () => setMsg(await toggleTask(t))}
+            onToggle={async () => {
+              const wasLast = !t.done && list.filter((x) => !x.done).length === 1
+              const m = await toggleTask(t)
+              setMsg(m)
+              if (wasLast) {
+                setFire((f) => f + 1)
+                toast('خلصت كل مهام النهارده — عاش!', { tone: 'success' })
+              } else if (m?.includes('← 100%')) setFire((f) => f + 1)
+            }}
             onOpen={() => setEditing(t)}
             trailing={
               <Link
@@ -226,18 +242,13 @@ export default function Today() {
             }
           />
         ))}
-        <Link
-          to="/plan"
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border-[1.5px] border-dashed border-line text-sm font-semibold text-accent-text"
-        >
-          <Plus size={16} aria-hidden />
-          ضيف مهمة من «الخطة»
-        </Link>
+        <QuickAdd today={today} />
       </section>
 
       <HabitsCard today={today} />
       <MotivationCard today={day} />
       {editing && <TaskSheet task={editing} onClose={() => setEditing(null)} />}
+      <Confetti fire={fire} />
     </TabScreen>
   )
 }
@@ -346,7 +357,7 @@ function HabitsCard({ today }: { today: string }) {
               <button
                 type="button"
                 aria-label={`امسح عادة: ${h.name}`}
-                onClick={() => archiveHabit(h)}
+                onClick={() => withUndo(['habits'], `اتشالت «${h.name}»`, () => archiveHabit(h))}
                 className="flex h-11 w-11 shrink-0 items-center justify-center text-muted"
               >
                 <X size={18} aria-hidden />
@@ -425,6 +436,93 @@ function MotivationCard({ today }: { today: Date }) {
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="m-0 text-[15px] leading-normal font-semibold">{QUOTES[new Date().getDate() % QUOTES.length]}</p>
         {st >= 2 && <span className="text-xs font-medium text-flame-fg">ملتزم {st} أيام ورا بعض — كمّل!</span>}
+      </div>
+    </section>
+  )
+}
+
+/** ضيف مهمة للنهارده من غير ما تروح «الخطة» */
+function QuickAdd({ today }: { today: string }) {
+  const [open, setOpen] = useState(false)
+  const [title, setTitle] = useState('')
+  const [dur, setDur] = useState(30)
+  const [cat, setCat] = useState<Category>('study')
+  const add = async () => {
+    const t = title.trim()
+    if (!t) return
+    await addTask({ title: t, date: today, durationMins: dur, category: cat, repeat: 'once' })
+    toast(`اتضافت «${t}»`, { tone: 'success' })
+    setTitle('')
+  }
+  if (!open)
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border-[1.5px] border-dashed border-line text-sm font-semibold text-accent-text"
+      >
+        <Plus size={16} aria-hidden />
+        ضيف مهمة للنهارده
+      </button>
+    )
+  return (
+    <section className="anim-drop flex flex-col gap-2.5 rounded-2xl bg-card p-3">
+      <div className="flex gap-2">
+        <label htmlFor="quick-add" className="sr-only">
+          مهمة جديدة للنهارده
+        </label>
+        <input
+          id="quick-add"
+          autoFocus
+          className={inputCls}
+          value={title}
+          placeholder="عايز تعمل إيه؟"
+          onChange={(e) => setTitle(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && add()}
+        />
+        <button
+          type="button"
+          aria-label="اقفل"
+          onClick={() => setOpen(false)}
+          className="flex h-12 w-11 shrink-0 items-center justify-center text-muted"
+        >
+          <X size={18} aria-hidden />
+        </button>
+      </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {(
+          [
+            [30, '30د'],
+            [60, '1س'],
+            [90, '1.5س'],
+            [120, '2س'],
+          ] as const
+        ).map(([m, l]) => (
+          <ChoiceChip key={m} on={dur === m} onClick={() => setDur(m)}>
+            {l}
+          </ChoiceChip>
+        ))}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {CATEGORIES.map((c) => (
+          <ChoiceChip key={c.id} on={cat === c.id} onClick={() => setCat(c.id)} color={{ bg: `var(--cat-${c.id}-bg)`, fg: `var(--cat-${c.id}-fg)` }}>
+            {c.label}
+          </ChoiceChip>
+        ))}
+      </div>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={add}
+          disabled={!title.trim()}
+          className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary text-sm font-bold text-white disabled:opacity-50"
+        >
+          <Plus size={16} aria-hidden />
+          ضيف
+        </button>
+        <Link to="/plan" className="flex min-h-11 items-center px-2 text-[13px] font-semibold text-accent-text">
+          خيارات أكتر في «الخطة»
+        </Link>
       </div>
     </section>
   )

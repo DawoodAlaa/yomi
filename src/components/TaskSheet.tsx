@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { toast } from '../lib/toast'
+import { withUndo } from '../db/undo'
 import { Trash2, X } from 'lucide-react'
 import { Sheet } from './Sheet'
 import { ChoiceChip, Label, ghostBtn, inputCls, primaryBtn } from './ui'
@@ -41,10 +43,11 @@ export function TaskSheet({ task, onClose }: { task: DayTask; onClose: () => voi
 
   const save = async (scope: 'one' | 'all') => {
     await updateTask(task, patch(), scope)
+    toast('اتحفظت', { tone: 'success' })
     onClose()
   }
   const remove = async (scope: 'one' | 'all') => {
-    await deleteTask(task, scope)
+    await withUndo(['tasks', 'recurrences'], `اتمسحت «${task.title}»`, () => deleteTask(task, scope))
     onClose()
   }
 

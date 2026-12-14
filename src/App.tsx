@@ -6,6 +6,7 @@ import { autoSnapshotIfDue } from './db/backup'
 import { afterDays, useDeadlines } from './db/deadlines'
 import { useSettings, useStoredSettings } from './db/settings'
 import Onboarding from './screens/Onboarding'
+import { Toaster } from './components/Toaster'
 import { reminderActive } from './lib/calc'
 import { showNotification } from './lib/notify'
 import { toDateStr } from './lib/dates'
@@ -62,6 +63,7 @@ export default function App() {
   return (
     <HashRouter>
       <Background />
+      <Toaster />
       <Routes>
         <Route path="/" element={<Today />} />
         <Route path="/plan" element={<Plan />} />
