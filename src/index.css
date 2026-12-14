@@ -173,3 +173,8 @@ input[type='date']::-webkit-date-and-time-value {
 :root[data-theme='dark'] {
   --seg-on: #3a4762;
 }
+
+/* أيقونة الساعة جوه الخانة بتاخد مكان — الضغط على الخانة بيفتح الاختيار برضه */
+input[type='time']::-webkit-calendar-picker-indicator {
+  display: none;
+}

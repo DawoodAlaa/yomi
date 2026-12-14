@@ -134,18 +134,22 @@ export default function SleepScreen() {
         </section>
       ) : (
         <section className="flex flex-col gap-1 rounded-[18px] bg-card p-3">
-          <div className="grid grid-cols-[58px_minmax(0,1fr)_minmax(0,1fr)_38px] gap-2 px-1 text-xs font-semibold text-muted">
+          <div className="grid grid-cols-[62px_minmax(0,1fr)_minmax(0,1fr)] gap-2 px-1 text-xs font-semibold text-muted">
             <span>اليوم</span>
             <span>صحيان</span>
             <span>نوم</span>
-            <span className="text-end">ساعات</span>
           </div>
           {draft.days.map((d, i) => {
             const sm = sleepLength(d)
             return (
-              <div key={i} className="grid grid-cols-[58px_minmax(0,1fr)_minmax(0,1fr)_38px] items-center gap-2 px-1">
-                <span className={`text-sm ${i === todayIdx ? 'font-bold text-accent-text' : 'font-medium'}`}>
-                  {WEEKDAY_NAMES[i]}
+              <div key={i} className="grid grid-cols-[62px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 px-1">
+                <span className="flex flex-col leading-tight">
+                  <span className={`text-sm ${i === todayIdx ? 'font-bold text-accent-text' : 'font-medium'}`}>
+                    {WEEKDAY_NAMES[i]}
+                  </span>
+                  <span className={`text-xs font-semibold ${sm < 420 ? 'text-warn-fg' : 'text-muted'}`}>
+                    نوم {Math.round((sm / 60) * 10) / 10}س
+                  </span>
                 </span>
                 <input
                   type="time"
@@ -161,9 +165,6 @@ export default function SleepScreen() {
                   value={d.sleep}
                   onChange={(e) => e.target.value && setDay(i, 'sleep', e.target.value)}
                 />
-                <span className={`text-end text-[13px] font-semibold ${sm < 420 ? 'text-warn-fg' : 'text-muted'}`}>
-                  {Math.round((sm / 60) * 10) / 10}س
-                </span>
               </div>
             )
           })}
