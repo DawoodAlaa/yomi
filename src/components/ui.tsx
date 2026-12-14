@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Check, Repeat2, Target } from 'lucide-react'
 import type { Category } from '../db/types'
 import { catLabel } from '../db/tasks'
+import { haptic } from '../lib/haptics'
 
 /** زرار شكل «chip» بيتعلّم عليه */
 export function ChoiceChip({
@@ -75,7 +76,10 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
       role="switch"
       aria-checked={on}
       aria-label={label}
-      onClick={() => onChange(!on)}
+      onClick={() => {
+        haptic()
+        onChange(!on)
+      }}
       className="flex h-11 w-14 shrink-0 items-center justify-center"
     >
       <span className={`relative h-7 w-12 rounded-full transition-colors ${on ? 'bg-primary' : 'bg-ring-off'}`}>
@@ -106,7 +110,10 @@ export function RoundCheck({
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => {
+        if (!done) haptic()
+        onClick()
+      }}
       aria-label={label}
       aria-pressed={done}
       className="flex h-11 w-11 shrink-0 items-center justify-center"

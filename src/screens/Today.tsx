@@ -17,13 +17,15 @@ import {
 } from 'lucide-react'
 import { TabScreen } from '../components/Layout'
 import { TaskRow } from '../components/TaskRow'
+import { TaskSheet } from '../components/TaskSheet'
 import { Bar, Ring, RoundCheck, SectionHead, ghostBtn, inputCls } from '../components/ui'
 import { db } from '../db/db'
 import { useSettings } from '../db/settings'
-import { carryToToday, dismissCarry, toggleTask, useCarryOver, useDayTasks } from '../db/tasks'
+import { carryToToday, dismissCarry, toggleTask, useCarryOver, useDayTasks, type DayTask } from '../db/tasks'
 import { useDeadlines } from '../db/deadlines'
 import { useGoalNames } from '../db/goals'
-import { addHabit, archiveHabit, doneDates, toggleHabit, useHabits } from '../db/habits'
+import { addHabit, archiveHabit, doneDates, renameHabit, reorderHabits, toggleHabit, useHabits } from '../db/habits'
+import { SortableList } from '../components/SortableList'
 import { fmtDayLong, fmtMins, fromDateStr, toDateStr, weekdayIndex } from '../lib/dates'
 import { deadlineBadge, deadlineTone, liveToday, logicalDay, reminderActive, streak } from '../lib/calc'
 import { useLocalFlag, useNow } from '../lib/hooks'
@@ -53,6 +55,7 @@ export default function Today() {
   const deadlines = useDeadlines(now)
   const goalNames = useGoalNames()
   const [msg, setMsg] = useState<string | null>(null)
+  const [editing, setEditing] = useState<DayTask | null>(null)
 
   useEffect(() => {
     if (!msg) return
@@ -211,6 +214,7 @@ export default function Today() {
             task={t}
             goalName={t.goalId ? goalNames?.get(t.goalId) : undefined}
             onToggle={async () => setMsg(await toggleTask(t))}
+            onOpen={() => setEditing(t)}
             trailing={
               <Link
                 to={`/focus?task=${encodeURIComponent(t.id)}`}
@@ -233,6 +237,7 @@ export default function Today() {
 
       <HabitsCard today={today} />
       <MotivationCard today={day} />
+      {editing && <TaskSheet task={editing} onClose={() => setEditing(null)} />}
     </TabScreen>
   )
 }
@@ -322,55 +327,67 @@ function HabitsCard({ today }: { today: string }) {
       {habits.length === 0 && !editing && (
         <p className="m-0 pb-1 text-[13px] text-muted">ضيف عادة صغيرة تعملها كل يوم، زي «مشي نص ساعة».</p>
       )}
-      {habits.map((h) => {
-        const set = doneDates(logs, h.id)
-        const doneToday = set.has(today)
-        const st = streak((d) => set.has(d), todayDate)
-        return (
-          <div key={h.id} className="flex min-h-12 items-center gap-2 border-t border-line">
-            <span className="-ms-2.5">
-              <RoundCheck
-                square
-                done={doneToday}
-                color="#10A37F"
-                onClick={() => toggleHabit(h.id, today, !doneToday)}
-                label={(doneToday ? 'إلغاء: ' : 'عملتها النهارده: ') + h.name}
+      {editing ? (
+        <SortableList
+          items={habits}
+          onReorder={reorderHabits}
+          render={(h, handle) => (
+            <div className="flex min-h-12 items-center gap-1 border-t border-line">
+              {handle}
+              <input
+                aria-label={`اسم العادة: ${h.name}`}
+                className={`${inputCls} min-h-10 flex-1 text-sm`}
+                defaultValue={h.name}
+                onBlur={(e) => {
+                  const v = e.target.value.trim()
+                  if (v && v !== h.name) renameHabit(h.id, v)
+                }}
               />
-            </span>
-            <span className="min-w-0 flex-1 text-sm font-medium">{h.name}</span>
-            {editing ? (
               <button
                 type="button"
                 aria-label={`امسح عادة: ${h.name}`}
                 onClick={() => archiveHabit(h)}
-                className="flex h-11 w-11 items-center justify-center text-muted"
+                className="flex h-11 w-11 shrink-0 items-center justify-center text-muted"
               >
                 <X size={18} aria-hidden />
               </button>
-            ) : (
-              <>
-                <div aria-hidden className="flex gap-[3px]">
-                  {last7.map((d) => (
-                    <span
-                      key={d}
-                      className="h-2 w-2 rounded-[3px]"
-                      style={{ background: set.has(d) ? '#10A37F' : 'var(--dot-off)' }}
-                    />
-                  ))}
-                </div>
-                <span
-                  className="flex w-[46px] items-center justify-end gap-[3px] text-[13px] font-bold"
-                  style={{ color: st >= 3 ? '#E0851B' : 'var(--muted)' }}
-                  aria-label={`${st} أيام ورا بعض`}
-                >
-                  <Flame size={13} strokeWidth={2.2} aria-hidden />
-                  {st}
-                </span>
-              </>
-            )}
-          </div>
-        )
-      })}
+            </div>
+          )}
+        />
+      ) : (
+        habits.map((h) => {
+          const set = doneDates(logs, h.id)
+          const doneToday = set.has(today)
+          const st = streak((d) => set.has(d), todayDate)
+          return (
+            <div key={h.id} className="flex min-h-12 items-center gap-2 border-t border-line">
+              <span className="-ms-2.5">
+                <RoundCheck
+                  square
+                  done={doneToday}
+                  color="#10A37F"
+                  onClick={() => toggleHabit(h.id, today, !doneToday)}
+                  label={(doneToday ? 'إلغاء: ' : 'عملتها النهارده: ') + h.name}
+                />
+              </span>
+              <span className="min-w-0 flex-1 text-sm font-medium">{h.name}</span>
+              <div aria-hidden className="flex gap-[3px]">
+                {last7.map((d) => (
+                  <span key={d} className="h-2 w-2 rounded-[3px]" style={{ background: set.has(d) ? '#10A37F' : 'var(--dot-off)' }} />
+                ))}
+              </div>
+              <span
+                className="flex w-[46px] items-center justify-end gap-[3px] text-[13px] font-bold"
+                style={{ color: st >= 3 ? '#E0851B' : 'var(--muted)' }}
+                aria-label={`${st} أيام ورا بعض`}
+              >
+                <Flame size={13} strokeWidth={2.2} aria-hidden />
+                {st}
+              </span>
+            </div>
+          )
+        })
+      )}
       {editing && (
         <div className="flex gap-2 border-t border-line pt-2.5">
           <label htmlFor="habit-input" className="sr-only">

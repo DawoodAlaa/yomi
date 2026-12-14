@@ -181,6 +181,47 @@ export async function deleteTask(t: DayTask, scope: 'one' | 'all' = 'one') {
   })
 }
 
+export type TaskPatch = Partial<Pick<Task, 'title' | 'date' | 'time' | 'durationMins' | 'category' | 'goalId' | 'goalItemId'>>
+
+/** عدّل مهمة. للمتكررة: «المرة دي بس» أو «كل المرات» (من اليوم ده ورايح) */
+export async function updateTask(t: DayTask, patch: TaskPatch, scope: 'one' | 'all' = 'one') {
+  if (!t.recurrenceId || scope === 'one') {
+    // لو الهدف اتغيّر، الجزء القديم مبقاش تبعه
+    await materialize(t, { ...patch, dismissedCarry: false })
+    return
+  }
+  const shared = {
+    title: patch.title ?? t.title,
+    durationMins: patch.durationMins ?? t.durationMins,
+    category: patch.category ?? t.category,
+    time: patch.time,
+    goalId: patch.goalId,
+  }
+  const origin = t.recurrenceDate ?? t.date
+  await db.transaction('rw', db.tasks, db.recurrences, async () => {
+    const r = await db.recurrences.get(t.recurrenceId!)
+    if (!r) return
+    if (origin <= r.startDate) {
+      await db.recurrences.update(r.id, shared)
+    } else {
+      // القاعدة القديمة بتخلص امبارح، وقاعدة جديدة بالتعديل من النهارده
+      await db.recurrences.update(r.id, { endDate: toDateStr(addDays(fromDateStr(origin), -1)) })
+      const newRec: Recurrence = { ...r, ...shared, id: newId(), startDate: origin, skipDates: r.skipDates.filter((d) => d >= origin) }
+      await db.recurrences.add(newRec)
+      // النسخ المتسجلة من النهارده ورايح تتنقل للقاعدة الجديدة
+      const later = (await db.tasks.where('recurrenceId').equals(r.id).toArray()).filter(
+        (x) => (x.recurrenceDate ?? x.date) >= origin,
+      )
+      for (const x of later) await db.tasks.update(x.id, { recurrenceId: newRec.id })
+      t = { ...t, recurrenceId: newRec.id }
+    }
+    const mats = (await db.tasks.where('recurrenceId').equals(t.recurrenceId!).toArray()).filter(
+      (x) => !x.done && (x.recurrenceDate ?? x.date) >= origin,
+    )
+    for (const x of mats) await db.tasks.update(x.id, shared)
+  })
+}
+
 /** انقل مهمة ليوم تاني */
 export async function moveTask(t: DayTask, date: string) {
   await materialize(t, { date, dismissedCarry: false })

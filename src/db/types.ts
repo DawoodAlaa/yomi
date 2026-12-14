@@ -114,6 +114,7 @@ export interface SleepTimes {
 
 export interface Settings {
   id: 'main' // صف واحد بس
+  onboarded?: boolean // شاف شاشات البداية
   theme: 'auto' | 'light' | 'dark'
   why: string
   weeklyStudyTargetMins: number

@@ -91,7 +91,7 @@ export default function Review() {
         <div className="flex flex-1 flex-col gap-0.5">
           <span className="text-xs text-[#C7D0E4]">خلصت من خطتك</span>
           <span className="text-xl font-bold">
-            {done} من {tasks.length} مهمة
+            {tasks.length ? `${done} من ${tasks.length} مهمة` : 'لسه مفيش مهام الأسبوع ده'}
           </span>
           {compare && <span className="text-xs text-[#7EE0B8]">{compare}</span>}
         </div>

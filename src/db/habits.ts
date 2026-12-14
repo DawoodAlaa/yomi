@@ -25,3 +25,13 @@ export async function addHabit(name: string) {
 export async function archiveHabit(h: Habit) {
   await db.habits.update(h.id, { archived: true })
 }
+
+export async function reorderHabits(ids: string[]) {
+  await db.transaction('rw', db.habits, async () => {
+    for (let i = 0; i < ids.length; i++) await db.habits.update(ids[i], { order: i + 1 })
+  })
+}
+
+export async function renameHabit(id: string, name: string) {
+  await db.habits.update(id, { name })
+}

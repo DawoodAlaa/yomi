@@ -4,7 +4,8 @@ import { useApplyTheme } from './lib/theme'
 import { useFocusEngine } from './lib/focus'
 import { autoSnapshotIfDue } from './db/backup'
 import { afterDays, useDeadlines } from './db/deadlines'
-import { useSettings } from './db/settings'
+import { useSettings, useStoredSettings } from './db/settings'
+import Onboarding from './screens/Onboarding'
 import { reminderActive } from './lib/calc'
 import { showNotification } from './lib/notify'
 import { toDateStr } from './lib/dates'
@@ -49,6 +50,15 @@ function Background() {
 
 // HashRouter عشان GitHub Pages يفتح أي صفحة من غير مشاكل
 export default function App() {
+  const stored = useStoredSettings()
+  if (stored === undefined) return null // لسه بيتحمّل
+  if (stored.onboarded === false)
+    return (
+      <HashRouter>
+        <Background />
+        <Onboarding />
+      </HashRouter>
+    )
   return (
     <HashRouter>
       <Background />

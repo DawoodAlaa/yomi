@@ -11,28 +11,35 @@ export function TaskRow({
   onToggle,
   trailing,
   showTime = true,
+  onOpen,
 }: {
   task: DayTask
   goalName?: string
   onToggle: () => void
   trailing?: ReactNode
   showTime?: boolean
+  onOpen?: () => void // الضغط على المهمة بيفتح التعديل
 }) {
   const meta = showTime && task.time ? `${task.time} · ${fmtMins(task.durationMins)}` : fmtMins(task.durationMins)
   return (
     <div className="flex items-center gap-1 rounded-2xl bg-card py-1.5 ps-1 pe-2">
       <RoundCheck done={task.done} onClick={onToggle} label={(task.done ? 'إلغاء إنهاء: ' : 'خلصت: ') + task.title} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <button
+        type="button"
+        onClick={onOpen}
+        disabled={!onOpen}
+        className="flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-start gap-1 text-start disabled:cursor-default"
+      >
         <span className={`text-[15px] font-semibold break-words ${task.done ? 'text-done-ink line-through' : ''}`}>
           {task.title}
         </span>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
           <span>{meta}</span>
           <CategoryChip category={task.category} />
           {goalName && <GoalChip name={goalName} />}
           {task.rule && <RepeatLabel text={RULE_LABELS[task.rule]} />}
-        </div>
-      </div>
+        </span>
+      </button>
       {trailing}
     </div>
   )

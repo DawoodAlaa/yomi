@@ -94,3 +94,25 @@ export const avgPct = (goals: GoalView[]) =>
   goals.length ? Math.round(goals.reduce((a, g) => a + g.pct, 0) / goals.length) : 0
 
 export const goalDaysLeft = daysLeft
+
+/** رتّب أجزاء الهدف بالترتيب الجديد */
+export async function reorderGoalItems(ids: string[]) {
+  await db.transaction('rw', db.goalItems, async () => {
+    for (let i = 0; i < ids.length; i++) await db.goalItems.update(ids[i], { order: i + 1 })
+  })
+}
+
+export async function updateGoal(id: string, patch: Partial<Pick<Goal, 'title' | 'kind'>>) {
+  await db.goals.update(id, patch)
+}
+
+export async function renameGoalItem(id: string, title: string) {
+  await db.transaction('rw', db.goalItems, db.tasks, async () => {
+    const item = await db.goalItems.get(id)
+    await db.goalItems.update(id, { title })
+    // المهام المربوطة اللي لسه متعملتش واسمها زي الجزء، تاخد الاسم الجديد
+    if (item) await db.tasks.where('goalItemId').equals(id).modify((t) => {
+      if (!t.done && t.title === item.title) t.title = title
+    })
+  })
+}

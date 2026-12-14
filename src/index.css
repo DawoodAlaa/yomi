@@ -178,3 +178,14 @@ input[type='date']::-webkit-date-and-time-value {
 input[type='time']::-webkit-calendar-picker-indicator {
   display: none;
 }
+
+@keyframes yomi-sheet-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

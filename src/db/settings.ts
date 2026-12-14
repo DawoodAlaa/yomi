@@ -4,6 +4,7 @@ import type { Settings } from './types'
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 'main',
+  onboarded: false,
   theme: 'auto',
   why: 'عشان أبني حاجتي بنفسي، وأوصل لاستقلالي المادي، وأعمل الماستر في أوروبا.',
   weeklyStudyTargetMins: 600,
@@ -27,7 +28,18 @@ export const DEFAULT_SETTINGS: Settings = {
 // لو الإعدادات مش موجودة (أول فتحة) بنحط القيم الافتراضية
 export async function ensureSettings() {
   const s = await db.settings.get('main')
-  if (!s) await db.settings.put(DEFAULT_SETTINGS)
+  if (!s) {
+    await db.settings.put(DEFAULT_SETTINGS)
+  } else if (s.onboarded === undefined) {
+    // نسخة قديمة: لو فيه بيانات خلاص مش محتاج شاشات البداية
+    const has = (await db.tasks.count()) + (await db.goals.count()) + (await db.recurrences.count()) > 0
+    await db.settings.update('main', { onboarded: has })
+  }
+}
+
+/** الإعدادات زي ما هي في الجهاز (undefined لحد ما تتحمّل) */
+export function useStoredSettings() {
+  return useLiveQuery(() => db.settings.get('main'), [])
 }
 
 // بيرجع الإعدادات وبيتحدث لوحده لما تتغير من أي شاشة

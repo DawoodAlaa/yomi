@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Bell, ChevronDown, Clock3, Plus, Sparkles, Trash2, X } from 'lucide-react'
+import { Bell, ChevronDown, Clock3, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react'
+import { Sheet } from '../components/Sheet'
+import { SortableList } from '../components/SortableList'
+import { haptic } from '../lib/haptics'
 import { PageTitle, TabScreen } from '../components/Layout'
 import { Bar, ChoiceChip, Ring, inputCls, primaryBtn, ghostBtn } from '../components/ui'
 import { db, newId } from '../db/db'
@@ -14,7 +17,10 @@ import {
   deleteGoal,
   deleteGoalItem,
   kindOf,
+  renameGoalItem,
+  reorderGoalItems,
   toggleGoalItem,
+  updateGoal,
   useGoals,
   type GoalView,
 } from '../db/goals'
@@ -103,7 +109,7 @@ function GoalCard({ g, open, dark, onToggle }: { g: GoalView; open: boolean; dar
   const text = dark ? k.darkText : k.text
   const [draft, setDraft] = useState('')
   const [planOpen, setPlanOpen] = useState(false)
-  const [confirmDel, setConfirmDel] = useState(false)
+  const [editing, setEditing] = useState(false)
 
   const addItem = async () => {
     const t = draft.trim()
@@ -156,36 +162,44 @@ function GoalCard({ g, open, dark, onToggle }: { g: GoalView; open: boolean; dar
 
       {open && (
         <div className="flex flex-col gap-1 border-t border-line pt-2">
-          {g.items.map((it) => (
-            <div key={it.id} className="flex items-center gap-1">
-              <button
-                type="button"
-                aria-pressed={it.done}
-                onClick={() => toggleGoalItem(it)}
-                className="flex min-h-11 flex-1 items-center gap-2.5 text-start"
-              >
-                <span
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2"
-                  style={{ borderColor: it.done ? k.color : 'var(--ring-off)', background: it.done ? k.color : 'transparent' }}
+          <SortableList
+            items={g.items}
+            onReorder={reorderGoalItems}
+            render={(it, handle) => (
+              <div className="flex items-center gap-0.5">
+                {handle}
+                <button
+                  type="button"
+                  aria-pressed={it.done}
+                  onClick={() => {
+                    if (!it.done) haptic()
+                    toggleGoalItem(it)
+                  }}
+                  className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-start"
                 >
-                  {it.done && (
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" aria-hidden>
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  )}
-                </span>
-                <span className={`text-sm ${it.done ? 'text-done-ink line-through' : ''}`}>{it.title}</span>
-              </button>
-              <button
-                type="button"
-                aria-label={`امسح: ${it.title}`}
-                onClick={() => deleteGoalItem(it.id)}
-                className="flex h-11 w-11 items-center justify-center text-muted"
-              >
-                <X size={16} aria-hidden />
-              </button>
-            </div>
-          ))}
+                  <span
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2"
+                    style={{ borderColor: it.done ? k.color : 'var(--ring-off)', background: it.done ? k.color : 'transparent' }}
+                  >
+                    {it.done && (
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" aria-hidden>
+                        <path d="M5 12l5 5L20 7" />
+                      </svg>
+                    )}
+                  </span>
+                  <span className={`text-sm ${it.done ? 'text-done-ink line-through' : ''}`}>{it.title}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`امسح: ${it.title}`}
+                  onClick={() => deleteGoalItem(it.id)}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center text-muted"
+                >
+                  <X size={16} aria-hidden />
+                </button>
+              </div>
+            )}
+          />
           <div className="flex gap-2 pt-1">
             <label htmlFor={`item-${g.id}`} className="sr-only">
               مهمة جديدة
@@ -225,25 +239,12 @@ function GoalCard({ g, open, dark, onToggle }: { g: GoalView; open: boolean; dar
           )}
 
           <div className="mt-2 flex justify-end">
-            {!confirmDel ? (
-              <button type="button" onClick={() => setConfirmDel(true)} className="flex min-h-11 items-center gap-1 px-2 text-[13px] text-muted">
-                <Trash2 size={14} aria-hidden />
-                امسح الهدف
-              </button>
-            ) : (
-              <div className="flex w-full flex-col gap-2 rounded-xl bg-warn-bg p-3 text-[13px] font-semibold text-warn-fg">
-                متأكد؟ الهدف وأجزاؤه هيتمسحوا (المهام اللي في «الخطة» هتفضل).
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" className={`${ghostBtn} border-warn-fg text-warn-fg`} onClick={() => deleteGoal(g.id)}>
-                    أيوه، امسحه
-                  </button>
-                  <button type="button" className={ghostBtn} onClick={() => setConfirmDel(false)}>
-                    لأ
-                  </button>
-                </div>
-              </div>
-            )}
+            <button type="button" onClick={() => setEditing(true)} className="flex min-h-11 items-center gap-1 px-2 text-[13px] font-semibold text-muted">
+              <Pencil size={14} aria-hidden />
+              تعديل الهدف
+            </button>
           </div>
+          {editing && <GoalSheet g={g} onClose={() => setEditing(false)} />}
         </div>
       )}
     </section>
@@ -307,5 +308,88 @@ function StudyPlan({ g, soft, text }: { g: GoalView; soft: string; text: string 
         </button>
       )}
     </div>
+  )
+}
+
+/** تعديل هدف: الاسم، النوع، أسماء الأجزاء، أو مسحه */
+function GoalSheet({ g, onClose }: { g: GoalView; onClose: () => void }) {
+  const dark = useIsDark()
+  const [title, setTitle] = useState(g.title)
+  const [kind, setKind] = useState<GoalKind>(g.kind)
+  const [names, setNames] = useState<Record<string, string>>(() => Object.fromEntries(g.items.map((i) => [i.id, i.title])))
+  const [askDelete, setAskDelete] = useState(false)
+
+  const save = async () => {
+    await updateGoal(g.id, { title: title.trim() || g.title, kind })
+    for (const it of g.items) {
+      const n = (names[it.id] ?? '').trim()
+      if (n && n !== it.title) await renameGoalItem(it.id, n)
+    }
+    onClose()
+  }
+
+  return (
+    <Sheet title="تعديل الهدف" onClose={onClose}>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="goal-edit-title" className="text-[13px] font-semibold text-muted">
+          الاسم
+        </label>
+        <input id="goal-edit-title" className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} />
+      </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {KINDS.map((k) => (
+          <ChoiceChip
+            key={k.id}
+            on={kind === k.id}
+            onClick={() => setKind(k.id)}
+            color={{ bg: dark ? k.darkSoft : k.soft, fg: dark ? k.darkText : k.text }}
+          >
+            {k.label}
+          </ChoiceChip>
+        ))}
+      </div>
+      {g.items.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[13px] font-semibold text-muted">أسماء الأجزاء</span>
+          {g.items.map((it, i) => (
+            <input
+              key={it.id}
+              aria-label={`اسم الجزء ${i + 1}`}
+              className={inputCls}
+              value={names[it.id] ?? ''}
+              onChange={(e) => setNames({ ...names, [it.id]: e.target.value })}
+            />
+          ))}
+        </div>
+      )}
+      <button type="button" className={primaryBtn} onClick={save}>
+        احفظ
+      </button>
+      {!askDelete ? (
+        <button type="button" onClick={() => setAskDelete(true)} className="flex min-h-11 items-center justify-center gap-1.5 text-sm font-semibold text-warn-fg">
+          <Trash2 size={16} aria-hidden />
+          امسح الهدف
+        </button>
+      ) : (
+        <div className="flex flex-col gap-2 rounded-xl bg-warn-bg p-3 text-[13px] font-semibold text-warn-fg">
+          متأكد؟ الهدف وأجزاؤه هيتمسحوا (المهام اللي في «الخطة» هتفضل).
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              className={`${ghostBtn} border-warn-fg text-warn-fg`}
+              onClick={async () => {
+                await deleteGoal(g.id)
+                onClose()
+              }}
+            >
+              أيوه، امسحه
+            </button>
+            <button type="button" className={ghostBtn} onClick={() => setAskDelete(false)}>
+              لأ
+            </button>
+          </div>
+        </div>
+      )}
+    </Sheet>
   )
 }

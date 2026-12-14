@@ -5,6 +5,7 @@ import { addDays, addMonths, endOfMonth, format, startOfMonth } from 'date-fns'
 import { CalendarCheck, ChevronLeft, ChevronRight, Moon, Plus, X } from 'lucide-react'
 import { PageTitle, TabScreen } from '../components/Layout'
 import { TaskRow } from '../components/TaskRow'
+import { TaskSheet } from '../components/TaskSheet'
 import { ChoiceChip, RoundCheck, Segmented, SectionHead, Label, inputCls, primaryBtn, ghostBtn } from '../components/ui'
 import { db, newId } from '../db/db'
 import { useSettings } from '../db/settings'
@@ -504,14 +505,17 @@ function PlannedList({ list }: { list: DayTask[] }) {
   const goals = useGoals()
   const names = new Map((goals ?? []).map((g) => [g.id, g.title]))
   const [confirm, setConfirm] = useState<string | null>(null)
+  const [editing, setEditing] = useState<DayTask | null>(null)
   return (
     <div className="flex flex-col gap-2">
+      {editing && <TaskSheet task={editing} onClose={() => setEditing(null)} />}
       {list.map((t) => (
         <div key={t.id} className="flex flex-col gap-1.5">
           <TaskRow
             task={t}
             goalName={t.goalId ? names.get(t.goalId) : undefined}
             onToggle={() => toggleTask(t)}
+            onOpen={() => setEditing(t)}
             trailing={
               <button
                 type="button"

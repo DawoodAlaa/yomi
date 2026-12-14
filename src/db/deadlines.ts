@@ -37,3 +37,14 @@ export async function deleteDeadline(id: string) {
 /** «بعد 5 أيام» / «بكرة» / «النهارده» */
 export const afterDays = (n: number) =>
   n === 0 ? 'النهارده' : n === 1 ? 'بكرة' : `بعد ${n} ${n >= 3 && n <= 10 ? 'أيام' : 'يوم'}`
+
+export async function updateDeadline(id: string, patch: Partial<Omit<Deadline, 'id'>>) {
+  await db.transaction('rw', db.deadlines, db.goals, async () => {
+    const old = await db.deadlines.get(id)
+    await db.deadlines.update(id, patch)
+    if (old && 'goalId' in patch && old.goalId !== patch.goalId) {
+      if (old.goalId) await db.goals.where('deadlineId').equals(id).modify({ deadlineId: undefined })
+      if (patch.goalId) await db.goals.update(patch.goalId, { deadlineId: id })
+    }
+  })
+}

@@ -3,7 +3,9 @@ import { addDays } from 'date-fns'
 import { Bell, Plus, X } from 'lucide-react'
 import { PageTitle, TabScreen } from '../components/Layout'
 import { ChoiceChip, SectionHead, inputCls, primaryBtn } from '../components/ui'
-import { addDeadline, deleteDeadline, useDeadlines } from '../db/deadlines'
+import { addDeadline, deleteDeadline, updateDeadline, useDeadlines, type DeadlineView } from '../db/deadlines'
+import { Sheet } from '../components/Sheet'
+import { ghostBtn } from '../components/ui'
 import { useGoals } from '../db/goals'
 import type { Deadline } from '../db/types'
 import { fmtDayLong, fromDateStr, toDateStr } from '../lib/dates'
@@ -31,6 +33,7 @@ export default function Dates() {
   const [date, setDate] = useState(() => toDateStr(addDays(new Date(), 7)))
   const [remind, setRemind] = useState<Deadline['remindDaysBefore']>(1)
   const [goalId, setGoalId] = useState('')
+  const [editing, setEditing] = useState<DeadlineView | null>(null)
 
   const upcoming = (list ?? []).filter((d) => d.days >= 0)
   const past = (list ?? []).filter((d) => d.days < 0).reverse()
@@ -84,7 +87,11 @@ export default function Dates() {
               <span className={`${b.big.length > 3 ? 'text-[13px]' : 'text-[22px]'} leading-tight font-bold`}>{b.big}</span>
               {b.unit && <span className="text-[11px] font-semibold">{b.unit}</span>}
             </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <button
+              type="button"
+              onClick={() => setEditing(e)}
+              className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-start"
+            >
               <span className={`text-[15px] font-semibold ${e.days < 0 ? 'text-done-ink' : ''}`}>{e.title}</span>
               <span className="text-xs text-muted">{fmtDayLong(fromDateStr(e.date))}</span>
               {goal && <span className="text-xs font-semibold text-accent-text">مرتبط بـ {goal.title}</span>}
@@ -92,7 +99,7 @@ export default function Dates() {
                 <Bell size={12} fill={firing ? '#F7A23B' : 'none'} aria-hidden />
                 {e.days < 0 ? 'المعاد عدّى' : firing ? 'التذكير شغال — قرّب!' : `هفكّرك ${fmtDayLong(remindDate)}`}
               </span>
-            </div>
+            </button>
             <button
               type="button"
               aria-label={`امسح: ${e.title}`}
@@ -153,6 +160,87 @@ export default function Dates() {
           التذكير هيظهر في شاشة «النهارده»، وكمان هيوصلك إشعار لو فعّلت الإشعارات من الإعدادات.
         </p>
       </section>
+      {editing && <DeadlineSheet d={editing} onClose={() => setEditing(null)} />}
     </TabScreen>
+  )
+}
+
+/** تعديل معاد */
+function DeadlineSheet({ d, onClose }: { d: DeadlineView; onClose: () => void }) {
+  const goals = useGoals() ?? []
+  const [title, setTitle] = useState(d.title)
+  const [date, setDate] = useState(d.date)
+  const [remind, setRemind] = useState<Deadline['remindDaysBefore']>(d.remindDaysBefore)
+  const [goalId, setGoalId] = useState(d.goalId ?? '')
+  const [askDelete, setAskDelete] = useState(false)
+  const save = async () => {
+    await updateDeadline(d.id, { title: title.trim() || d.title, date, remindDaysBefore: remind, goalId: goalId || undefined })
+    onClose()
+  }
+  return (
+    <Sheet title="تعديل المعاد" onClose={onClose}>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="dl-title" className="text-[13px] font-semibold text-muted">
+          المعاد إيه؟
+        </label>
+        <input id="dl-title" className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="dl-date" className="text-[13px] font-semibold text-muted">
+          إمتى؟
+        </label>
+        <input id="dl-date" type="date" className={inputCls} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+      </div>
+      <span className="text-[13px] font-semibold text-muted">فكّرني قبلها بـ</span>
+      <div className="grid grid-cols-3 gap-2">
+        {REMINDS.map(([v, l]) => (
+          <ChoiceChip key={v} on={remind === v} onClick={() => setRemind(v)}>
+            {l}
+          </ChoiceChip>
+        ))}
+      </div>
+      {goals.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="dl-goal" className="text-[13px] font-semibold text-muted">
+            مرتبط بهدف؟
+          </label>
+          <select id="dl-goal" className={inputCls} value={goalId} onChange={(e) => setGoalId(e.target.value)}>
+            <option value="">لأ</option>
+            {goals.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      <button type="button" className={primaryBtn} onClick={save}>
+        احفظ
+      </button>
+      {!askDelete ? (
+        <button type="button" onClick={() => setAskDelete(true)} className="min-h-11 text-sm font-semibold text-warn-fg">
+          امسح المعاد
+        </button>
+      ) : (
+        <div className="flex flex-col gap-2 rounded-xl bg-warn-bg p-3 text-[13px] font-semibold text-warn-fg">
+          متأكد إنك عايز تمسح المعاد ده؟
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              className={`${ghostBtn} border-warn-fg text-warn-fg`}
+              onClick={async () => {
+                await deleteDeadline(d.id)
+                onClose()
+              }}
+            >
+              أيوه، امسحه
+            </button>
+            <button type="button" className={ghostBtn} onClick={() => setAskDelete(false)}>
+              لأ
+            </button>
+          </div>
+        </div>
+      )}
+    </Sheet>
   )
 }
